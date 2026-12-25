@@ -1,0 +1,3 @@
+Chinese guide type licensed under OFL 1.1. Locally renamed subsets.
+Guide: Noto Serif SC, weight 530. https://github.com/google/fonts/tree/main/ofl/notoserifsc
+Details: Noto Sans SC, weight 425. https://github.com/google/fonts/tree/main/ofl/notosanssc

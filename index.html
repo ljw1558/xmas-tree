@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#091321" />
+    <meta name="application-version" content="0.11.0" />
+    <meta name="description" content="在雪夜拾一捧星屑，点亮属于你的圣诞树。" />
+    <title>傅雨蝶姐姐圣诞快乐，岁岁平安</title>
+    <link rel="icon" href="data:," />
+    <link rel="preload" href="./assets/tree-type/display.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/star-type/guide.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./night-v5/night.css?v=0.11.0-bf0600ae" />
+    <link rel="stylesheet" href="./night-v5/galaxy.css?v=0.11.0-dc4b854f" />
+    <link rel="stylesheet" href="./night-v5/photos.css" />
+    <script defer src="./night-v5/art.js?v=0.11.0-b129fd90"></script>
+    <script defer src="./night-v5/horizon.js?v=0.11.0-ac553782"></script>
+    <script defer src="./night-v5/deer.js?v=0.11.0-084bba04"></script>
+    <script defer src="./night-v5/meteor-field.js?v=0.11.0-767b07f7"></script>
+    <script defer src="./night-v5/cosmos.js?v=0.11.0-fea87875"></script>
+    <script defer src="./night-v5/starlight.js?v=0.11.0-9eebca9a"></script>
+    <script defer src="./night-v5/skyfire.js?v=0.11.0-b1115f6c"></script>
+    <script defer src="./night-v5/photons.js?v=0.11.0-b17ad4bf"></script>
+    <script defer src="./night-v5/scene.js?v=0.11.0-7bbef18b"></script>
+    <script defer src="./night-v5/tracker-core.js?v=0.11.0-e4fbfdce"></script>
+    <script defer src="./night-v5/hands.js?v=0.11.0-c1a9e25c"></script>
+    <script defer src="./night-v5/music.js?v=0.11.0-726886fa"></script>
+    <script defer src="./night-v5/vendor/pako-inflate.js?v=0.11.0-a515f0a7"></script>
+    <script defer src="./night-v5/galaxy.js?v=0.11.0-3537e623"></script>
+    <script defer src="./night-v5/experience.js?v=0.11.0-6b740508"></script>
+    <script defer src="./night-v5/photos.js"></script>
+    <script defer src="./night-v5/viewlog.js"></script>
+  </head>
+  <body>
+    <main class="room">
+      <section id="stage" aria-label="雪夜中的光子圣诞树" data-camera="off" data-phase="gather">
+        <canvas id="land" class="art-layer" aria-hidden="true"></canvas>
+        <canvas id="photons" class="art-layer" aria-hidden="true"></canvas>
+        <canvas id="air" class="art-layer" aria-hidden="true"></canvas>
+        <div id="objects" role="group" aria-label="可以拾取的星屑和顶星"></div>
+        <p id="formed-wish" aria-live="polite" hidden></p>
+        <div id="photo-layer" class="photo-layer" aria-label="树上的照片"></div>
+      </section>
+      <header class="top">
+        <div class="masthead">
+          <div class="nameplate">
+            <span class="sigil" aria-hidden="true"></span>
+            <h1>点亮属于你的圣诞树</h1>
+          </div>
+          <div class="field-guide" aria-live="polite" aria-atomic="true">
+            <p id="hint">靠近星屑看颜色，轻点或拖向树身。</p>
+          </div>
+          <div class="stage-actions">
+            <button id="back-stage" type="button" class="link-button" hidden>返回</button
+            ><button id="next-stage" type="button" class="stage-link">
+              选好颜色 <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+        <div class="tools">
+          <button
+            id="sound"
+            class="icon-button"
+            type="button"
+            aria-label="开启音乐"
+            aria-pressed="false"
+            title="开启音乐"
+          >
+            <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          </button>
+          <button id="camera-toggle" class="camera-button" type="button" aria-pressed="false">
+            <span class="camera-icon" aria-hidden="true"></span><span id="camera-label">开启手势</span>
+          </button>
+          <p id="camera-status" role="status"></p>
+        </div>
+      </header>
+      <footer class="bottom" hidden>
+        <div class="journey-actions">
+          <button id="edit-tree" class="link-button" type="button">继续选色</button>
+          <button id="replay-tree" class="link-button" type="button">重看成树</button>
+          <button id="open-galaxy" class="link-button" type="button" aria-pressed="false">展开星河</button>
+        </div>
+      </footer>
+      <aside id="hand-monitor" aria-label="手势取景" data-open="true" data-live="false" data-state="off">
+        <div id="camera-frame">
+          <video id="camera" muted playsinline autoplay aria-label="本机摄像头镜像预览" aria-hidden="true"></video>
+          <span class="monitor-label"><i aria-hidden="true"></i><span id="monitor-title">手势取景</span></span>
+          <div id="monitor-panel">
+            <button id="monitor-action" type="button" aria-describedby="monitor-message">
+              <span class="camera-icon" aria-hidden="true"></span><span id="monitor-action-label">开启摄像头</span>
+            </button>
+            <p id="monitor-message">镜像画面仅在本机显示</p>
+          </div>
+        </div>
+        <button id="toggle-preview" class="link-button" type="button" aria-controls="camera-frame" aria-expanded="true" hidden>收起手势小窗</button>
+      </aside>
+      <p id="blessing" class="blessing" aria-live="polite">傅雨蝶姐姐圣诞快乐，岁岁平安</p>
+      <div id="photo-viewer" class="photo-viewer" aria-hidden="true">
+        <div class="pv-backdrop" data-close></div>
+        <figure class="pv-stage">
+          <img id="pv-img" alt="照片" />
+          <figcaption id="pv-count"></figcaption>
+        </figure>
+        <button class="pv-btn pv-prev" type="button" aria-label="上一张">‹</button>
+        <button class="pv-btn pv-next" type="button" aria-label="下一张">›</button>
+        <button class="pv-close" type="button" aria-label="关闭">×</button>
+      </div>
+      <noscript>请开启浏览器的 JavaScript 来点亮这棵光树。</noscript>
+    </main>
+  </body>
+</html>

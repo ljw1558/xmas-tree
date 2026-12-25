@@ -1,0 +1,228 @@
+/* 我们的圣诞树增补层：树上的照片、放大查看、祝福小字 */
+
+/* 挂上树的照片（位置与缩放由 photos.js 每帧计算） */
+.photo-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.photo {
+  --photo-w: 52px;
+  --s: 1;
+  --o: 0;
+  --r: 0deg;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--photo-w);
+  margin: 0;
+  padding: 3px 3px calc(var(--photo-w) * 0.17);
+  border: 0;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fffaf0 0%, #f2e6cf 100%);
+  box-shadow:
+    0 0 calc(var(--photo-w) * 0.42) rgba(255, 208, 132, 0.5),
+    0 0 calc(var(--photo-w) * 0.12) rgba(255, 238, 200, 0.75),
+    0 6px 16px rgba(0, 0, 0, 0.55);
+  transform: translate(-50%, -50%) scale(var(--s)) rotate(var(--r));
+  transform-origin: 50% 50%;
+  opacity: var(--o);
+  cursor: zoom-in;
+  pointer-events: none;
+  will-change: transform, opacity, left, top;
+  transition: box-shadow 0.3s ease, filter 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 1px;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.photo:hover,
+.photo:focus-visible {
+  box-shadow:
+    0 0 calc(var(--photo-w) * 0.8) rgba(255, 220, 150, 0.96),
+    0 0 calc(var(--photo-w) * 0.2) rgba(255, 246, 220, 1),
+    0 6px 20px rgba(0, 0, 0, 0.6);
+  filter: brightness(1.08);
+  z-index: 999 !important;
+}
+
+.photo:focus-visible {
+  outline: 2px solid rgba(255, 236, 190, 0.85);
+  outline-offset: 3px;
+}
+
+.photo.pop {
+  animation: photo-glow-in 1.3s ease-out both;
+}
+@keyframes photo-glow-in {
+  0% { filter: brightness(2.6) saturate(1.15); }
+  55% { filter: brightness(1.35); }
+  100% { filter: brightness(1); }
+}
+
+/* 一行小字 */
+.blessing {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(30px, 5vh, 58px);
+  margin: 0;
+  transform: translateX(-50%) translateY(8px);
+  font-family: var(--guide, "Songti SC", "STSong", serif);
+  font-size: clamp(12px, 1.15vw, 16px);
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: rgba(255, 238, 204, 0.94);
+  text-shadow:
+    0 0 18px rgba(255, 190, 110, 0.6),
+    0 0 4px rgba(255, 226, 170, 0.5),
+    0 2px 8px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 1.8s ease, transform 1.6s cubic-bezier(0.16, 0.9, 0.24, 1);
+  pointer-events: none;
+  z-index: 3;
+}
+body.blessing-on .blessing {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 点击照片放大 */
+.photo-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s linear 0.45s;
+}
+.photo-viewer.open {
+  pointer-events: auto;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.pv-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 7, 13, 0.86);
+  -webkit-backdrop-filter: blur(14px) saturate(1.08);
+  backdrop-filter: blur(14px) saturate(1.08);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.photo-viewer.open .pv-backdrop {
+  opacity: 1;
+}
+.pv-stage {
+  position: relative;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  transform: scale(0.9) translateY(10px);
+  transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.16, 0.9, 0.24, 1);
+}
+.photo-viewer.open .pv-stage {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+#pv-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(84vw, 680px);
+  max-height: 76vh;
+  border-radius: 6px;
+  border: 4px solid #fbf3e4;
+  background: #fbf3e4;
+  box-shadow:
+    0 26px 90px rgba(0, 0, 0, 0.82),
+    0 0 70px rgba(255, 205, 130, 0.22);
+  user-select: none;
+  -webkit-user-select: none;
+}
+#pv-count {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  color: rgba(255, 233, 191, 0.62);
+}
+.pv-btn,
+.pv-close {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 233, 191, 0.28);
+  background: rgba(10, 16, 26, 0.55);
+  color: rgba(255, 240, 205, 0.92);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: background 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+  opacity: 0;
+}
+.photo-viewer.open .pv-btn,
+.photo-viewer.open .pv-close {
+  opacity: 1;
+}
+.pv-btn:hover,
+.pv-close:hover {
+  background: rgba(72, 48, 20, 0.62);
+  border-color: rgba(255, 233, 191, 0.62);
+}
+.pv-prev {
+  left: max(10px, 2.5vw);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.pv-next {
+  right: max(10px, 2.5vw);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.pv-close {
+  top: max(18px, 3vh);
+  right: max(18px, 3vw);
+  font-size: 26px;
+}
+
+@media (max-width: 640px) {
+  .blessing {
+    bottom: 28vh;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+  }
+  .pv-btn,
+  .pv-close {
+    width: 38px;
+    height: 38px;
+    font-size: 21px;
+  }
+  #pv-img {
+    max-width: 92vw;
+    max-height: 70vh;
+  }
+}

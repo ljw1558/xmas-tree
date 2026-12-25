@@ -1,0 +1,272 @@
+.galaxy-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  perspective: 1050px;
+  --galaxy-type: var(--guide, 'Songti SC', 'STSong', serif);
+}
+.galaxy-layer[hidden],
+.galaxy-layer [hidden] {
+  display: none !important;
+}
+.galaxy-target {
+  position: absolute;
+  width: 45px;
+  height: 45px;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition: opacity .3s;
+}
+.galaxy-target:disabled {
+  cursor: default;
+  opacity: 0;
+  pointer-events: none;
+}
+.galaxy-target:focus-visible,
+.galaxy-dismiss:focus-visible {
+  outline: 1px solid #ffe5b7;
+  outline-offset: 3px;
+}
+
+/* The unpainted area around each glyph is part of its touch target. */
+.galaxy-beacon {
+  --halo: 255, 213, 141;
+  width: 106px;
+  height: 84px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  background: radial-gradient(ellipse at 50% 57%, #041523af, #04152368 35%, transparent 72%);
+  color: #ffebc6;
+  font: clamp(13px, 1.04vw, 17px)/1.45 var(--galaxy-type);
+  letter-spacing: .13em;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px #000, 0 0 8px #000e19, 0 0 16px #05131c;
+  transition: color .3s, opacity .3s;
+}
+.galaxy-wish {
+  --halo: 167, 223, 255;
+  color: #e1f3ff;
+}
+.galaxy-beacon svg {
+  width: 68px;
+  height: 49px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px #000912) drop-shadow(0 0 6px rgba(var(--halo),.7));
+  transition: transform .35s cubic-bezier(.2,.8,.2,1);
+}
+.galaxy-beacon span { padding-left: .13em; }
+.galaxy-beacon .orbit {
+  opacity: .54;
+  stroke-width: .75;
+  transform-origin: 50% 50%;
+  transition: transform .7s, opacity .4s;
+}
+.galaxy-beacon .sparkle {
+  stroke: none;
+  fill: #fffef5;
+  filter: drop-shadow(0 0 3px rgba(var(--halo),1));
+  animation: sky-breathe 2.1s ease-in-out infinite alternate;
+}
+.galaxy-wish .sparkle { animation-delay: -1.4s; }
+.galaxy-beacon:is(:hover,:focus-visible,.is-near) { color: #fff; }
+.galaxy-beacon:is(:hover,:focus-visible,.is-near) svg { transform: translateY(-2px) scale(1.14); }
+.galaxy-beacon:is(:hover,:focus-visible,.is-near) .orbit { transform: rotate(-14deg); opacity: .92; }
+@keyframes sky-breathe {
+  from { opacity: .44; }
+  to { opacity: 1; }
+}
+
+/* Preserve the full photograph. A fine reflected edge is painted over the image. */
+.galaxy-portrait,
+.galaxy-photo-frame {
+  width: fit-content;
+  height: fit-content;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: #091c29;
+  box-shadow: 0 14px 42px #0109148c, 0 0 32px #d2ecff20, 0 0 7px #ffe5ae38;
+}
+.galaxy-portrait {
+  --sway: -2.3deg;
+  --tilt: 0deg;
+  cursor: grab;
+  z-index: 1;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform: translate(-50%,-50%) rotateZ(var(--sway)) rotateY(var(--tilt));
+  transition: opacity .32s, transform .32s ease-out, box-shadow .32s;
+}
+.galaxy-portrait::before,
+.galaxy-photo-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(137deg,#fffbe625,transparent 31%,transparent 70%,#b3dfff17),
+    linear-gradient(119deg, transparent 40%, #fff7e130 50%, transparent 59%) 106% 0 / 310% 100% no-repeat;
+  transition: background-position 1.35s cubic-bezier(.2,.64,.2,1);
+  box-shadow: inset 0 0 0 1px #ffefd5ad, inset 0 0 14px #ffe5c219;
+  pointer-events: none;
+}
+.galaxy-portrait:is(:hover,.is-near,.is-held)::before {
+  background-position: 0 0, -7% 0;
+}
+.galaxy-portrait::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 7%;
+  width: 16px;
+  height: 23px;
+  translate: 50% -50%;
+  background: radial-gradient(ellipse, #fff 7%, #fff5d5 34%, #ffdc9d88 77%);
+  clip-path: polygon(50% 0, 56% 39%, 63% 45%, 100% 50%, 63% 55%, 56% 61%, 50% 100%, 44% 61%, 37% 55%, 0 50%, 37% 45%, 44% 39%);
+  pointer-events: none;
+  animation: sky-breathe 2.8s ease-in-out infinite alternate;
+}
+.galaxy-portrait:is(:hover,:focus-visible,.is-near) {
+  transform: translate(-50%,-50%) rotateZ(-1deg) scale(1.035);
+  box-shadow: 0 15px 48px #010b16aa, 0 0 36px #ffdda64d, 0 0 7px #d8eeff63;
+}
+.galaxy-portrait.is-held {
+  cursor: grabbing;
+  transform: translate(-50%,-50%) scale(1.095);
+  box-shadow: 0 17px 55px #010b16b0, 0 0 44px #bedfff57, 0 0 12px #ffdda68a;
+  transition-duration: .19s;
+}
+.galaxy-portrait img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(27vw, 294px);
+  max-height: min(31vh, 286px);
+  border-radius: inherit;
+  object-fit: contain;
+  pointer-events: none;
+}
+.galaxy-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 48%, #03101ef5 2%, #041220aa 39%, #05121c4a 80%);
+  transition: opacity .55s ease;
+}
+.galaxy-shade-on { opacity: 1; }
+.galaxy-memory {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  translate: -50% -50%;
+  width: min(530px, 83vw);
+  max-height: 72%;
+  z-index: 2;
+  pointer-events: auto;
+  touch-action: pan-y;
+  overflow: auto;
+  box-sizing: border-box;
+  color: #fff1d9;
+  text-shadow: 0 1px 7px #04101e, 0 0 17px #03101f;
+  padding: 8px;
+  text-align: center;
+  animation: galaxy-toward-viewer .68s cubic-bezier(.18,.76,.23,1) both;
+  scrollbar-width: thin;
+  scrollbar-color: #756851 transparent;
+}
+.galaxy-photo-frame { position: relative; margin: 0 auto; }
+.galaxy-memory img {
+  display: block;
+  border-radius: inherit;
+  width: auto;
+  height: auto;
+  max-height: 45vh;
+  max-height: 45dvh;
+  max-width: min(496px, 73vw);
+  object-fit: contain;
+}
+.galaxy-seal {
+  display: block;
+  width: min(216px, 41vw);
+  margin: 0 auto;
+  color: #ffdda7;
+  filter: drop-shadow(0 0 5px #ffbf66cd) drop-shadow(0 0 17px #ffb8af8a);
+}
+.has-photo .galaxy-seal { display: none; }
+.galaxy-memory:not(.has-photo) p {
+  text-wrap: balance;
+  letter-spacing: .082em;
+  margin: 13px 8px 22px;
+  font-size: clamp(19px,1.62vw,29px);
+  line-height: 1.92;
+  text-shadow: 0 0 16px #fcd2a247, 0 2px 9px #061222;
+}
+.galaxy-memory p {
+  margin: 16px 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: clamp(17px, 1.46vw, 25px)/1.78 var(--galaxy-type);
+  letter-spacing: .045em;
+}
+.galaxy-memory.has-photo p {
+  font-size: clamp(15px, 1.13vw, 19px);
+  margin-bottom: 5px;
+}
+.galaxy-dismiss {
+  min-height: 39px;
+  padding: 6px 15px;
+  background: transparent;
+  color: #efd7ae;
+  border: 0;
+  cursor: pointer;
+  letter-spacing: .085em;
+  text-shadow: 0 0 7px #03101f;
+  font: 13px/1.4 var(--galaxy-type);
+}
+@keyframes galaxy-toward-viewer {
+  0% {
+    opacity: .15;
+    transform: translate(var(--memory-x),var(--memory-y)) rotateY(6deg) rotateZ(-3deg) scale(.45);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0,0) rotateY(0) rotateZ(0) scale(1);
+  }
+}
+#night:has(.galaxy-shade-on) ~ .letter {
+  visibility: hidden;
+}
+@media (max-width: 699px) {
+  .galaxy-memory { max-height: 66%; }
+  .galaxy-portrait img { max-width: 46vw; max-height: 24vh; }
+  .has-chart .galaxy-portrait img { max-width: 31vw; }
+  .galaxy-beacon { width: 90px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .galaxy-memory,
+  .galaxy-beacon .sparkle,
+  .galaxy-portrait::after { animation: none; }
+  .galaxy-portrait::before { transition: none; }
+  .galaxy-target,
+  .galaxy-beacon svg,
+  .galaxy-beacon .orbit,
+  .galaxy-shade { transition: none; }
+}
